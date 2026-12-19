@@ -1,0 +1,210 @@
+/* ============================================================
+   AMIRAH — Identidade visual (site e painel)
+   Clara, feminina e sofisticada:
+   off-white #FAF7F2 · bege #F2EAE3 · rosa nude #EAD9D2
+   champagne #D6B98C · rosé #8C6258 · texto #302923
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --bg: #FAF7F2;
+  --surface: #FFFDFA;
+  --tile: #F2EAE3;
+  --blush: #EAD9D2;
+  --blush-soft: #F5ECE7;
+  --blush-strong: #E2C7BD;
+  --gold: #D6B98C;
+  --gold-soft: #F4EBDD;
+  --rose: #8C6258;
+  --rose-deep: #774F46;
+  --rose-bg: #8C6258;           /* fundo dos botões principais */
+  --gold-ink: #8C6258;          /* textos de destaque usam o rosé (legível) */
+  --warn-soft: #F7EBDD;
+  --gold-line: #EBDCC4;
+  --switch-off: #E6DDD5;
+  /* componentes RGB para transparências */
+  --bg-rgb: 250 247 242;
+  --surface-rgb: 255 253 250;
+  --tile-rgb: 242 234 227;
+  --line-rgb: 234 223 214;
+  --shade-rgb: 140 98 88;
+  --sheen-rgb: 255 255 255;
+  --ink: #302923;
+  --ink-2: #6E625A;
+  --ink-3: #9C8F86;
+  --line: #EADFD6;
+  --line-strong: #DCCBBE;
+  --ok: #6F8C68;
+  --warn: #B07A45;
+  --off: #B4A79E;
+  --danger: #A5483F;
+  --serif: 'Cormorant Garamond', 'Cormorant', Garamond, Georgia, serif;
+  --sans: 'Manrope', 'Avenir Next', system-ui, sans-serif;
+  --r: 18px;
+  --r-sm: 12px;
+  --shadow-sm: 0 1px 2px rgb(140 98 88 / .06);
+  --shadow: 0 2px 6px rgb(140 98 88 / .05), 0 18px 40px -22px rgb(140 98 88 / .28);
+  --shadow-lg: 0 4px 14px rgb(140 98 88 / .06), 0 30px 70px -30px rgb(140 98 88 / .35);
+  --wrap: 1240px;
+  --gut: clamp(18px, 4.5vw, 48px);
+  --header-h: 64px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+@media (min-width: 960px) { :root { --header-h: 118px; } }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: calc(var(--header-h) + 16px); -webkit-text-size-adjust: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.65 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+img, svg, video { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 1.05; letter-spacing: -.005em; color: var(--ink); }
+p { margin: 0; }
+::selection { background: var(--blush); }
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.i { width: 21px; height: 21px; flex: none; }
+.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gut); }
+.scroll { overflow-x: auto; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.eyebrow { display: block; font: 600 11.5px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--rose); }
+
+/* Botões */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 26px; border-radius: 999px; font: 600 13px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; transition: background .3s, color .3s, border-color .3s, box-shadow .3s, transform .2s var(--ease); white-space: nowrap; }
+.btn .i { width: 18px; height: 18px; }
+.btn:active { transform: scale(.98); }
+.btn-dark { background: var(--rose-bg); color: #fff; box-shadow: 0 10px 24px -14px rgb(140 98 88 / .8); }
+.btn-dark:hover { background: var(--rose-deep); }
+.btn-line { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.btn-line:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
+.btn-gold { background: var(--gold-soft); color: var(--rose); }
+.btn-gold:hover { background: var(--gold-line); }
+.btn-wa { background: var(--rose-bg); color: #fff; box-shadow: 0 10px 24px -14px rgb(140 98 88 / .8); }
+.btn-wa:hover { background: var(--rose-deep); }
+.btn-sm { min-height: 42px; padding: 0 18px; font-size: 11.5px; }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+.icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; position: relative; color: var(--ink); transition: background .25s, color .25s; }
+.icon-btn:hover { background: var(--tile); }
+.link { color: var(--rose); border-bottom: 1px solid currentColor; padding-bottom: 1px; font-size: 14px; }
+
+/* Mídia do produto (ilustração ou foto) */
+.art { position: relative; display: block; width: 100%; height: 100%; background: var(--tile); overflow: hidden; }
+.art .bottle { width: 100%; height: 100%; }
+.art .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.art .ph-bg { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(18px) saturate(1.05); opacity: .9; }
+.art.has-photo .bottle { visibility: hidden; }
+
+/* Logotipo */
+.logo { display: inline-flex; align-items: center; gap: 12px; }
+.logo-word { display: grid; line-height: 1; justify-items: start; }
+.logo-word b { font: 500 26px/1 var(--serif); letter-spacing: .2em; text-transform: uppercase; color: var(--ink); margin-right: -.2em; }
+.logo-word small { font: 600 9px/1 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: var(--rose); margin-top: 6px; }
+
+/* Logotipo oficial (arquivo enviado pela loja, sem alterações) */
+.logo-img { display: block; height: 34px; width: auto; mix-blend-mode: multiply; }
+.logo-full { display: block; width: 200px; height: auto; mix-blend-mode: multiply; border-radius: 12px; }
+html[data-mode=dark] .logo-img, html[data-mode=dark] .logo-full { mix-blend-mode: normal; background: #FDF4ED; }
+html[data-mode=dark] .logo-img { height: 38px; padding: 4px 10px; border-radius: 10px; box-sizing: content-box; box-shadow: 0 6px 18px -10px rgb(0 0 0 / .6); }
+html[data-mode=dark] .logo-full { padding: 6px; box-shadow: 0 14px 34px -18px rgb(0 0 0 / .7); }
+@media (min-width: 960px) { .logo-img { height: 48px; } html[data-mode=dark] .logo-img { height: 42px; } }
+
+/* Chips, códigos, disponibilidade */
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; font-weight: 500; white-space: nowrap; color: var(--ink-2); transition: .25s; }
+.chip:hover { border-color: var(--gold); color: var(--ink); }
+.chip[aria-pressed=true] { background: var(--blush); color: var(--ink); border-color: var(--blush-strong); }
+.code { font: 600 11.5px/1.4 var(--sans); letter-spacing: .12em; color: var(--rose); font-variant-numeric: tabular-nums; }
+.dot { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
+.dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.dot.ultimas::before { background: var(--warn); }
+.dot.consulta::before { background: var(--off); }
+
+/* Interruptor no estilo iPhone */
+.switch { position: relative; width: 51px; height: 31px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--switch-off); transition: background .25s; }
+.switch span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(48 41 35 / .18); transition: transform .28s var(--ease); }
+.switch input:checked + span { background: #34C759; }
+.switch input:checked + span::after { transform: translateX(20px); }
+.switch input:focus-visible + span { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+/* Campos */
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.input { width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 16px; transition: border-color .25s, box-shadow .25s; }
+.input::placeholder { color: var(--ink-3); opacity: .85; }
+.input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgb(214 185 140 / .22); }
+textarea.input { min-height: 110px; resize: vertical; line-height: 1.55; }
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 38px; }
+
+/* Esqueletos de carregamento */
+.sk { background: linear-gradient(90deg, var(--tile) 0, var(--blush-soft) 50%, var(--tile) 100%); background-size: 200% 100%; animation: sk 1.4s linear infinite; border-radius: 14px; }
+@keyframes sk { to { background-position: -200% 0; } }
+
+/* Avisos */
+.toasts { position: fixed; z-index: 90; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; width: min(420px, calc(100% - 32px)); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); box-shadow: var(--shadow-lg); font-size: 14px; pointer-events: auto; animation: toastIn .35s var(--ease); }
+.toast::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex: none; }
+.toast .btn { min-height: 36px; padding: 0 14px; font-size: 11px; background: var(--blush); color: var(--rose); margin-left: auto; box-shadow: none; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* Diálogos */
+.dialog-back { position: fixed; inset: 0; z-index: 80; background: rgb(242 234 227 / .72); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 16px; animation: fade .25s; }
+.dialog { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; box-shadow: var(--shadow-lg); display: grid; gap: 14px; animation: pop .3s var(--ease); }
+.dialog h3 { font-size: 30px; }
+.dialog p { color: var(--ink-2); }
+.dialog .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ============================================================
+   MODO ESCURO — versão noturna da mesma marca
+   Café com leite, taupe, nude e rosé queimado; champagne nos
+   detalhes. Ativado por <html data-mode="dark"> (js/core/theme.js)
+   ============================================================ */
+html[data-mode=dark] {
+  color-scheme: dark;
+  --bg: #382E29;
+  --surface: #43372F;
+  --tile: #4B3E36;
+  --blush: #5D4842;
+  --blush-soft: #4D3D37;
+  --blush-strong: #7B5F56;
+  --gold: #D6B98C;
+  --gold-soft: #55473A;
+  --gold-line: #6A5841;
+  --rose: #E6BFB2;
+  --rose-bg: #9E7064;
+  --rose-deep: #8B6156;
+  --gold-ink: #E6BFB2;
+  --ink: #F5EBE2;
+  --ink-2: #D5C4B8;
+  --ink-3: #AD9A8D;
+  --line: #57483F;
+  --line-strong: #69584E;
+  --ok: #AECAA4;
+  --warn: #E5B585;
+  --warn-soft: #5B4736;
+  --off: #938277;
+  --danger: #EFA79C;
+  --switch-off: #6A5A50;
+  --bg-rgb: 56 46 41;
+  --surface-rgb: 67 55 47;
+  --tile-rgb: 75 62 54;
+  --line-rgb: 87 72 63;
+  --shade-rgb: 24 16 13;
+  --sheen-rgb: 255 238 228;
+  --shadow-sm: 0 1px 2px rgb(24 16 13 / .25);
+  --shadow: 0 2px 6px rgb(24 16 13 / .22), 0 18px 40px -22px rgb(24 16 13 / .65);
+  --shadow-lg: 0 4px 14px rgb(24 16 13 / .25), 0 30px 70px -30px rgb(24 16 13 / .75);
+}
+html[data-mode=dark] .art-glow { opacity: .22; }
+html[data-mode=dark] .art .ph { filter: brightness(.94); }
+html[data-mode=dark] .logo-word small { color: var(--gold); }
+
+/* Troca de tema suave, sem piscar */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: ease; }
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after { transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease, fill .45s ease !important; }
