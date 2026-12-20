@@ -278,3 +278,24 @@ html[data-mode=dark] .buy-2 .btn-gold { color: var(--ink); }
 @media (max-width: 959px) { .hsoc-wa { padding: 0; width: 44px; height: 44px; justify-content: center; margin-left: 2px; } .hsoc-wa .hsoc-ic { background: none; box-shadow: none; } }
 @media (max-width: 380px) { .hsoc-wa { width: 40px; height: 40px; } }
 @media (max-width: 400px) { .header .logo-img { height: 28px; } .h-actions { gap: 0; } }
+
+/* Instagram com as cores oficiais do Instagram (vidro colorido), no mesmo nível do WhatsApp */
+.hsoc-ig, .f-social a.soc-ig {
+  color: #fff;
+  background: linear-gradient(45deg, rgb(240 148 51 / .92) 0%, rgb(230 104 60 / .92) 25%, rgb(220 39 67 / .92) 50%, rgb(204 35 102 / .92) 75%, rgb(188 24 136 / .92) 100%);
+  border: 1px solid rgb(255 220 235 / .5);
+  box-shadow: 0 1px 2px rgb(120 20 70 / .2), 0 10px 26px -12px rgb(200 30 100 / .7), inset 0 1px 0 rgb(255 235 245 / .6), inset 0 -1px 0 rgb(80 0 40 / .25);
+}
+.hsoc-ig:hover, .f-social a.soc-ig:hover {
+  color: #fff; border-color: rgb(255 225 240 / .65);
+  background: linear-gradient(45deg, rgb(245 160 65 / .95) 0%, rgb(236 116 72 / .95) 25%, rgb(226 52 80 / .95) 50%, rgb(212 46 114 / .95) 75%, rgb(196 34 148 / .95) 100%);
+  box-shadow: 0 2px 4px rgb(120 20 70 / .2), 0 16px 32px -12px rgb(200 30 100 / .8), inset 0 1px 0 rgb(255 235 245 / .65), inset 0 -1px 0 rgb(80 0 40 / .25);
+}
+.hsoc-ig::before, .f-social a.soc-ig::before { background: radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / .38) 0, rgb(255 255 255 / .08) 45%, transparent 70%); }
+.hsoc-ig .hsoc-ic, .soc-ig .soc-ic { background: rgb(255 255 255 / .2); color: #fff; }
+.f-social a.soc-ig .soc-tx small { opacity: .85; }
+.hsoc-ig { height: 46px; }
+.hsoc-ig .hsoc-ic { width: 36px; height: 36px; }
+.hsoc-ig { width: 46px; padding: 0; justify-content: center; }
+.hsoc-ig .hsoc-ic { background: none; box-shadow: none; }
+.hsoc-ig .hsoc-ic svg { width: 22px; height: 22px; }
