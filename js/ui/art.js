@@ -109,13 +109,16 @@
     if (img) {
       /* Foto inteira (sem cortar o frasco) sobre um fundo desfocado da própria foto */
       const alt = esc(((p.brand ? p.brand + ' ' : '') + p.name).trim());
+      /* Modo natural (cards e página do perfume): a foto original, inteira,
+         na proporção dela — sem fundo, moldura ou preenchimento. */
+      if (opts.natural) return `<span class="art has-photo natural">${bottle(p, opts)}<img class="ph" src="${esc(img)}" alt="${alt}" loading="lazy" decoding="async"></span>`;
       return `<span class="art has-photo">${bottle(p, opts)}<img class="ph-bg" src="${esc(img)}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="ph" src="${esc(img)}" alt="${alt}" loading="lazy" decoding="async"></span>`;
     }
     return `<span class="art">${bottle(p, opts)}</span>`;
   }
   /* Foto quebrada → some e a ilustração aparece */
   document.addEventListener('error', (e) => {
-    if (e.target && e.target.matches && e.target.matches('img.ph, img.ph-bg')) { const box = e.target.closest('.art'); box && box.querySelectorAll('img').forEach((i) => i.remove()); }
+    if (e.target && e.target.matches && e.target.matches('img.ph, img.ph-bg')) { const box = e.target.closest('.art'); if (box) { box.querySelectorAll('img').forEach((i) => i.remove()); box.classList.remove('natural', 'has-photo'); } }
   }, true);
 
   /* Ícones minimalistas (traço 1.5) */

@@ -134,7 +134,7 @@
   function card(p, { desc = false, rank = 0, i = 0 } = {}) {
     return `<article class="card" style="animation-delay:${Math.min(i, 8) * 45}ms">
       <div class="card-mediawrap">
-        <a class="card-media" href="#perfume-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${art.media(p)}${rank ? `<span class="rank"><small>Mais vendido</small>Nº ${rank}</span>` : tagFor(p)}</a>
+        <a class="card-media" href="#perfume-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${art.media(p, { natural: true })}${rank ? `<span class="rank"><small>Mais vendido</small>Nº ${rank}</span>` : tagFor(p)}</a>
         ${addBtn(p)}
       </div>
       <div class="card-body">
@@ -417,7 +417,7 @@
       return;
     }
     document.title = `${p.brand ? p.brand + ' ' : ''}${p.name} · Amirah Perfumes Árabes`;
-    const photos = (p.images || []).map((_, i) => ({ kind: 'photo', html: art.media(p, { index: i }) }));
+    const photos = (p.images || []).map((_, i) => ({ kind: 'photo', html: art.media(p, { index: i, natural: true }) }));
     const slides = (photos.length ? photos : [
       { kind: 'art', html: art.media(p) },
       { kind: 'art', html: art.media(p, { variant: 'side' }) },
