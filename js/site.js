@@ -961,7 +961,7 @@
     closeDrawer(); closeSearchSheet();
     const r = parse();
     document.body.classList.toggle('immersive', r.view === 'explore');
-    const navView = r.anchor === 'zei' ? 'zei' : r.filter === 'feminino' ? 'fem' : r.filter === 'masculino' ? 'masc' : r.view === 'product' ? 'catalog' : r.view;
+    const navView = r.anchor === 'zei' ? 'zei' : r.view === 'product' ? 'catalog' : r.view;
     $$('.nav [data-nav]').forEach((a) => (a.dataset.nav === navView ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     const tabView = ['fem', 'masc', 'product'].includes(navView) || r.view === 'catalog' ? 'catalog' : r.view;
     $$('.tabbar [data-nav]').forEach((a) => (a.dataset.nav === tabView ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));

@@ -220,3 +220,61 @@ html[data-mode=dark] .reel-stage .art { background: radial-gradient(110% 70% at 
 @media (hover: hover) { .buy-2 .btn-gold:hover { background: var(--blush); } }
 html[data-mode=dark] .buy-2 .btn-gold { color: var(--ink); }
 @media (max-width: 959px) { .header { background: rgb(var(--bg-rgb) / .94); } }
+
+/* ============================================================
+   Botões sociais (cabeçalho e rodapé) — Liquid Glass
+   Vidro translúcido com desfoque do fundo, aro de luz no topo,
+   brilho suave e reflexo que atravessa no hover. O WhatsApp é
+   um vidro verde (canal principal); o Instagram, vidro claro.
+   ============================================================ */
+.hsoc, .f-social a.soc {
+  position: relative; isolation: isolate; overflow: hidden;
+  -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), background .35s, border-color .35s;
+}
+.hsoc::before, .f-social a.soc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--glass-gloss); pointer-events: none; z-index: -1; }
+.hsoc::after, .f-social a.soc::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--glass-sweep); transform: translateX(-120%); transition: transform .9s var(--ease); pointer-events: none; }
+.hsoc:hover::after, .f-social a.soc:hover::after { transform: translateX(120%); }
+.hsoc:hover, .f-social a.soc:hover { transform: translateY(-2px); }
+.hsoc:active, .f-social a.soc:active { transform: translateY(0) scale(.97); transition-duration: .12s; }
+
+/* Cabeçalho */
+.hsoc { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 5px; margin-left: 6px; border-radius: 999px; color: var(--ink); }
+.hsoc-ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 2px 6px -2px rgb(0 0 0 / .25); }
+.hsoc-ic svg { width: 20px; height: 20px; }
+.hsoc-tx { font: 600 11.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding-right: 12px; }
+
+/* Vidro claro (Instagram) */
+.hsoc-ig, .f-social a.soc-ig {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-edge);
+}
+.hsoc-ig:hover, .f-social a.soc-ig:hover { background: var(--glass-hover); box-shadow: var(--glass-shadow-up), inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-edge); border-color: var(--glass-border); }
+.hsoc-ig .hsoc-ic, .soc-ig .soc-ic { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); color: #fff; }
+
+/* Vidro verde (WhatsApp) — um pouco maior e mais presente */
+.hsoc-wa, .f-social a.soc-wa {
+  color: #fff;
+  background: linear-gradient(180deg, rgb(62 150 108 / .86) 0%, rgb(41 115 82 / .88) 55%, rgb(33 98 70 / .92) 100%);
+  border: 1px solid rgb(200 245 220 / .45);
+  box-shadow: 0 1px 2px rgb(20 70 48 / .2), 0 10px 26px -12px rgb(30 100 70 / .75), inset 0 1px 0 rgb(220 255 236 / .55), inset 0 -1px 0 rgb(0 40 25 / .25);
+}
+.hsoc-wa:hover, .f-social a.soc-wa:hover {
+  color: #fff; border-color: rgb(210 250 228 / .6);
+  background: linear-gradient(180deg, rgb(70 162 118 / .9) 0%, rgb(46 124 89 / .9) 55%, rgb(36 105 75 / .94) 100%);
+  box-shadow: 0 2px 4px rgb(20 70 48 / .2), 0 16px 32px -12px rgb(30 100 70 / .85), inset 0 1px 0 rgb(220 255 236 / .6), inset 0 -1px 0 rgb(0 40 25 / .25);
+}
+.hsoc-wa::before, .f-social a.soc-wa::before { background: radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / .38) 0, rgb(255 255 255 / .08) 45%, transparent 70%); }
+.hsoc-wa .hsoc-ic, .soc-wa .soc-ic { background: rgb(255 255 255 / .18); color: #fff; }
+.hsoc-wa { height: 46px; }
+.hsoc-wa .hsoc-ic { width: 36px; height: 36px; }
+
+/* Rodapé: ícones maiores, WhatsApp um pouco mais largo */
+.f-social a.soc .soc-ic { width: 46px; height: 46px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 3px 8px -3px rgb(0 0 0 / .3); }
+.f-social a.soc .soc-ic svg { width: 24px; height: 24px; }
+.f-social a.soc-wa { min-height: 64px; padding-right: 30px; }
+
+/* Celular: o WhatsApp vira um botão redondo de vidro no cabeçalho */
+@media (max-width: 959px) { .hsoc-wa { padding: 0; width: 44px; height: 44px; justify-content: center; margin-left: 2px; } .hsoc-wa .hsoc-ic { background: none; box-shadow: none; } }
+@media (max-width: 380px) { .hsoc-wa { width: 40px; height: 40px; } }
+@media (max-width: 400px) { .header .logo-img { height: 28px; } .h-actions { gap: 0; } }
