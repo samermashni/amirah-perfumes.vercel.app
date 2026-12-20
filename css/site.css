@@ -488,19 +488,18 @@ html[data-mode=dark] .buy-2 .btn-gold { color: var(--ink); }
 .best .rank { padding: 8px 12px; border-radius: 14px; background: rgb(var(--surface-rgb) / .88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: var(--shadow-sm); }
 .reel-frame:has(.art.has-photo) .reel-notes { display: none; }
 /* ---------- Fotos naturais (cards e página do perfume) ----------
-   A foto aparece inteira, na proporção original, redimensionada por igual.
-   Fotos mais largas ficam um pouco mais baixas; mais altas, um pouco mais
-   altas (até um limite), sem bordas, fundos ou cortes. */
-.card-media:has(.art.natural) { aspect-ratio: auto; container-type: inline-size; display: flex; align-items: flex-end; justify-content: center; overflow: visible; border-radius: 0; }
-.art.natural, .g-main > div .art.natural { background: none; width: auto; height: auto; overflow: visible; display: flex; justify-content: center; align-items: flex-end; }
+   Área de imagem quadrada e igual para todos. A foto original fica
+   inteira, centralizada na vertical e na horizontal, e cresce até
+   encostar na largura ou na altura da área — sem bordas, fundos,
+   cortes ou deformação. Fotos mais largas/mais altas mantêm a sua
+   proporção, então pequenas diferenças naturais continuam. */
+.card-media, .best .card-media { aspect-ratio: 1 / 1; }
+.card-media:has(.art.natural) { display: flex; align-items: center; justify-content: center; overflow: visible; border-radius: 0; }
+.art.natural, .g-main > div .art.natural { background: none; width: 100%; height: 100%; overflow: visible; display: flex; align-items: center; justify-content: center; }
 .art.natural .bottle { display: none; }
-.art.natural .ph { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: 112cqi; object-fit: initial; border-radius: 16px; transition: transform .8s var(--ease); }
+.art.natural .ph { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: initial; border-radius: 16px; transition: transform .8s var(--ease); }
 .card:hover .art.natural .ph { transform: scale(1.02); }
-.g-main:has(.art.natural) { background: none; border: 0; padding: 0; align-items: flex-start; container-type: inline-size; }
-.g-main > *:has(.art.natural) { aspect-ratio: auto; display: flex; justify-content: center; border-radius: 0; overflow: visible; }
-.g-main .art.natural .ph { max-height: min(112cqi, 78vh); border-radius: 22px; }
+.g-main:has(.art.natural) { background: none; border: 0; padding: 0; }
+.g-main > *:has(.art.natural) { aspect-ratio: 1 / 1; max-height: 78vh; border-radius: 0; overflow: visible; }
+.g-main .art.natural .ph { border-radius: 22px; }
 html[data-mode=dark] .art.natural .ph { filter: brightness(.94); }
-/* Na mesma linha do catálogo, as fotos se apoiam na mesma base: os nomes e preços ficam alinhados */
-.card:has(.art.natural) { grid-template-rows: 1fr auto; align-content: stretch; }
-.card-mediawrap:has(.art.natural) { display: flex; align-items: flex-end; }
-.card-mediawrap:has(.art.natural) .card-media { width: 100%; }
