@@ -506,3 +506,21 @@ html[data-mode=dark] .art.natural .ph { filter: brightness(.94); }
 /* Categorias da página inicial: a foto preenche a moldura inteira (zoom proporcional, centralizado) */
 .cat .art.has-photo .ph { object-fit: cover; object-position: center 55%; }
 .cat .art.has-photo .ph-bg { display: none; }
+/* ---------- Rodapé: botões de WhatsApp e Instagram ---------- */
+.f-social { flex-wrap: wrap; gap: 12px; justify-content: center; }
+.f-social a.soc { width: auto; height: auto; min-height: 60px; border-radius: 999px; display: inline-flex; align-items: center; gap: 12px; padding: 8px 24px 8px 8px; text-align: left; transition: transform .3s var(--ease), box-shadow .3s, background .3s, border-color .3s; }
+.f-social a.soc:hover { transform: translateY(-2px); }
+.soc-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.soc-ic svg { width: 22px; height: 22px; }
+.soc-tx { display: grid; gap: 2px; line-height: 1.2; }
+.soc-tx b { font: 600 14px/1.2 var(--sans); letter-spacing: .01em; }
+.soc-tx small { font-size: 12px; opacity: .78; }
+/* WhatsApp: canal principal, verde elegante */
+.f-social a.soc-wa { background: linear-gradient(135deg, #2f7d5c, #23664a); color: #fff; border: 1px solid #23664a; box-shadow: 0 10px 26px -12px rgb(35 102 74 / .7); }
+.f-social a.soc-wa:hover { background: linear-gradient(135deg, #348a66, #276f51); color: #fff; border-color: #276f51; box-shadow: 0 14px 32px -12px rgb(35 102 74 / .8); }
+.soc-wa .soc-ic { background: rgb(255 255 255 / .16); color: #fff; }
+/* Instagram: claro, com o ícone nas cores da marca */
+.f-social a.soc-ig { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: var(--shadow-sm); }
+.f-social a.soc-ig:hover { background: var(--surface); color: var(--ink); border-color: var(--rose); box-shadow: var(--shadow); }
+.soc-ig .soc-ic { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); color: #fff; }
+@media (max-width: 520px) { .f-social { flex-direction: column; align-items: stretch; } .f-social a.soc { justify-content: flex-start; } }
