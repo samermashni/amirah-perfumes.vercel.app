@@ -167,10 +167,31 @@
      ====================================================== */
   function viewHome() {
     const all = S.products();
-    const best = S.bestsellers();
-    const featPool = S.featured().filter((p) => !best.includes(p));
+    /* Vitrine da página inicial: respeita as escolhas manuais (mais vendidos
+       e destaques), mas mostra primeiro quem tem foto própria e evita repetir
+       o mesmo perfume em várias seções. */
+    const hasPhoto = (p) => !!(p && (p.images || []).length && p.imageStatus !== 'provisoria');
+    const photoFirst = (list) => list.filter(hasPhoto).concat(list.filter((p) => !hasPhoto(p)));
+    const best = photoFirst(S.bestsellers()).slice(0, 6);
+    /* Destaques: os marcados no painel (com foto) vêm primeiro; se faltar foto
+       para fechar a vitrine, completa com outros perfumes com foto antes de
+       usar destaques sem foto. */
+    const featMarked = S.featured().filter((p) => !best.includes(p));
+    const featPhoto = featMarked.filter(hasPhoto);
+    const extraPhoto = all.filter((p) => hasPhoto(p) && !p.featured && !best.includes(p));
+    const featPool = [...featPhoto, ...extraPhoto, ...featMarked.filter((p) => !hasPhoto(p))];
     const featured = featPool.slice(0, featPool.length >= 8 ? 8 : 4);
-    const explore = S.explore().slice(0, 3);
+    const used = new Set([...best, ...featured].map((p) => p.code));
+    const explore = S.explore().map((p, i) => ({ p, i })).sort((a, b) => (hasPhoto(b.p) - hasPhoto(a.p)) || (used.has(a.p.code) - used.has(b.p.code)) || a.i - b.i).map((x) => x.p).slice(0, 3);
+    explore.forEach((p) => used.add(p.code));
+    const catUsed = new Set();
+    const catPick = (list) => {
+      const p = list.find((x) => hasPhoto(x) && !catUsed.has(x.code) && !used.has(x.code))
+        || list.find((x) => hasPhoto(x) && !catUsed.has(x.code))
+        || list.find(hasPhoto) || list[0];
+      catUsed.add(p.code);
+      return p;
+    };
     const faq = S.faq();
     const orn = `<div class="ornament" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 0 7.4 4.6 12 6 7.4 7.4 6 12 4.6 7.4 0 6 4.6 4.6z" fill="currentColor"/></svg></div>`;
 
@@ -197,7 +218,7 @@
       </section>
       <section class="wrap hero-cats" aria-label="Categorias">
         <div class="cats scroll">
-          ${cats.map((c) => `<a class="cat" href="#catalogo-${c.key}">${art.media(c.list[0], { label: false })}<b>${esc(c.label)}</b><small>${plural(c.list.length, 'perfume', 'perfumes')}</small></a>`).join('')}
+          ${cats.map((c) => `<a class="cat" href="#catalogo-${c.key}">${art.media(catPick(c.list), { label: false })}<b>${esc(c.label)}</b><small>${plural(c.list.length, 'perfume', 'perfumes')}</small></a>`).join('')}
         </div>
       </section>
     </div>

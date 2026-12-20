@@ -503,3 +503,6 @@ html[data-mode=dark] .buy-2 .btn-gold { color: var(--ink); }
 .g-main > *:has(.art.natural) { aspect-ratio: 1 / 1; max-height: 78vh; border-radius: 0; overflow: visible; }
 .g-main .art.natural .ph { border-radius: 22px; }
 html[data-mode=dark] .art.natural .ph { filter: brightness(.94); }
+/* Categorias da página inicial: a foto preenche a moldura inteira (zoom proporcional, centralizado) */
+.cat .art.has-photo .ph { object-fit: cover; object-position: center 55%; }
+.cat .art.has-photo .ph-bg { display: none; }
