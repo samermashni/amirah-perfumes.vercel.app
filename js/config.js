@@ -28,5 +28,5 @@ Amirah.config = {
   /* Integração futura com Supabase.
      Use SOMENTE a chave pública "anon" — as regras de acesso
      (RLS) protegem preços e dados administrativos. */
-  supabase: { url: '', anonKey: '' }
+  supabase: { url: '', anonKey: '', bucket: 'produtos' }
 };

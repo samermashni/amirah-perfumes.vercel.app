@@ -26,7 +26,7 @@ Amirah.DEMO = {
     amadeirado: 'Amadeirados & oud',
     floral: 'Florais'
   },
-  availability: { disponivel: 'Disponível', ultimas: 'Últimas unidades', consulta: 'Sob consulta' },
+  availability: { disponivel: 'Disponível', ultimas: 'Últimas unidades', consulta: 'Sob consulta', esgotado: 'Sem estoque' },
 
   products: [
   {

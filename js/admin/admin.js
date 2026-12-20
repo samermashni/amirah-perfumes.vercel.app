@@ -22,9 +22,10 @@
   const FILTERS = {
     todos: ['Todos', () => true],
     ativos: ['Ativos', (p) => p.active],
-    desativados: ['Desativados', (p) => !p.active],
+    'sem-estoque': ['Sem estoque', (p) => p.availability === 'esgotado'],
     'sem-preco': ['Sem preço', (p) => !PR.has(p.code)],
     destaques: ['Destaques', (p) => p.featured],
+    'mais-vendidos': ['Mais vendidos', (p) => p.bestseller > 0],
     'com-video': ['Com vídeo', (p) => !!p.video],
     revisar: ['A revisar', (p) => (p.review || []).length > 0],
     'foto-pendente': ['Foto pendente', (p) => !(p.images || []).length || p.imageStatus === 'provisoria' || p.imageStatus === 'variante']
@@ -60,7 +61,7 @@
     return {
       total: all.length,
       ativos: all.filter((p) => p.active).length,
-      desativados: all.filter((p) => !p.active).length,
+      semEstoque: all.filter((p) => p.availability === 'esgotado').length,
       semPreco: all.filter((p) => !PR.has(p.code)).length,
       destaques: all.filter((p) => p.featured).length,
       video: all.filter((p) => p.video).length,
@@ -82,7 +83,7 @@
       <div class="tiles">
         <a class="tile lead" href="#perfumes"><b>${c.total}</b><span>Perfumes no total</span></a>
         <a class="tile" href="#perfumes-ativos"><b>${c.ativos}</b><span>${icon('eye')}Ativos no site</span></a>
-        <a class="tile" href="#perfumes-desativados"><b>${c.desativados}</b><span>Desativados</span></a>
+        <a class="tile" href="#perfumes-sem-estoque"><b>${c.semEstoque}</b><span>Sem estoque</span></a>
         <a class="tile ${c.semPreco ? 'alert' : ''}" href="#perfumes-sem-preco"><b>${c.semPreco}</b><span>${icon('tag')}Sem preço</span></a>
         <a class="tile" href="#perfumes-destaques"><b>${c.destaques}</b><span>${icon('star')}Em destaque</span></a>
         <a class="tile" href="#perfumes-com-video"><b>${c.video}</b><span>${icon('video')}Com vídeo</span></a>
@@ -110,8 +111,9 @@
       body: `<div style="display:grid;gap:10px">${[0, 1, 2].map((i) => `<label class="field"><span>Posição ${i + 1}</span><select class="input" data-best="${i}">${opt(cur[i])}</select></label>`).join('')}<p class="hint">Somente perfumes ativos aparecem na lista.</p></div>`
     });
     if (!back) return;
-    const codes = $$('[data-best]', back).map((s) => s.value).filter(Boolean);
-    S.setBestsellers([...new Set(codes)]);
+    const codes = [...new Set($$('[data-best]', back).map((s) => s.value).filter(Boolean))];
+    const rest = S.bestsellerCodes().slice(3).filter((c) => !codes.includes(c));
+    S.setBestsellers([...codes, ...rest]);
     toast('Mais vendidos atualizados');
     route();
   }
@@ -120,6 +122,7 @@
      PERFUMES
      ====================================================== */
   function viewProducts(filter) {
+    if (filter === 'desativados') filter = 'sem-estoque';
     if (filter && FILTERS[filter]) state.filter = filter;
     const all = S.products({ includeInactive: true });
     main.innerHTML = `
@@ -139,7 +142,12 @@
 
   function renderList() {
     const box = $('#plist');
-    let list = S.products({ includeInactive: true }).filter(FILTERS[state.filter][1]);
+    const mode = state.filter === 'destaques' ? 'feat' : state.filter === 'mais-vendidos' ? 'best' : state.filter === 'sem-estoque' ? 'stock' : '';
+    let list = S.products({ includeInactive: true });
+    if (mode === 'feat') list = list.filter((p) => p.featured).concat(list.filter((p) => !p.featured));
+    else if (mode === 'best') list = list.filter((p) => p.bestseller > 0).sort((a, b) => a.bestseller - b.bestseller).concat(list.filter((p) => !(p.bestseller > 0)));
+    else list = list.filter(FILTERS[state.filter][1]);
+    refreshChips();
     if (state.q.trim()) list = A.search.search(state.q, list, { limit: 999 }).results.map((r) => r.product);
     box.className = state.bulk ? 'bulk' : '';
     box.innerHTML = list.length ? `<div class="plist">${list.map((p) => `
@@ -149,7 +157,9 @@
         <button class="p-main" type="button" data-edit="${p.code}">
           <span class="p-name">${esc(p.name)}</span>
           <span class="p-sub"><span class="code">${p.code}</span>${esc(p.brand)}
-            ${p.bestseller ? `<span class="pill gold">${icon('star')}nº ${p.bestseller}</span>` : p.featured ? `<span class="pill gold">${icon('star')}Destaque</span>` : ''}
+            ${p.featured ? `<span class="pill gold">${icon('star')}Destaque</span>` : ''}
+            ${p.bestseller ? `<span class="pill gold">${icon('star')}Mais vendido</span>` : ''}
+            ${p.availability === 'esgotado' ? '<span class="pill warn">Sem estoque</span>' : ''}
             ${p.video ? `<span class="pill">${icon('video')}Vídeo</span>` : ''}
             ${PR.has(p.code) ? '' : '<span class="pill warn">Sem preço</span>'}
             ${p.active ? '' : '<span class="pill">Desativado</span>'}
@@ -157,10 +167,18 @@
             ${(p.review || []).length ? '<span class="pill warn">Revisar</span>' : ''}
           </span>
         </button>
-        ${sw('', p.active, (p.active ? 'Desativar ' : 'Ativar ') + p.name, `data-active="${p.code}"`)}
-      </div>`).join('')}</div>`
+        ${mode === 'feat' ? `<span class="row-sw"><small>Destaque</small>${sw('', p.featured, (p.featured ? 'Tirar dos destaques: ' : 'Colocar em destaque: ') + p.name, `data-featsw="${p.code}"`)}</span>`
+          : mode === 'best' ? `<span class="row-sw"><small>Mais vendido</small>${sw('', p.bestseller > 0, (p.bestseller ? 'Tirar dos mais vendidos: ' : 'Marcar como mais vendido: ') + p.name, `data-bestsw="${p.code}"`)}</span>`
+          : mode === 'stock' ? `<button class="btn btn-line btn-sm" type="button" data-restock="${p.code}">Voltou ao estoque</button>`
+          : sw('', p.active, (p.active ? 'Desativar ' : 'Ativar ') + p.name, `data-active="${p.code}"`)}
+      </div>`).join('')}${mode === 'feat' || mode === 'best' ? '' : ''}</div>`
       : `<div class="plist"><p class="a-empty">Nenhum perfume neste filtro.</p></div>`;
     renderBulkBar();
+  }
+
+  function refreshChips() {
+    const all = S.products({ includeInactive: true });
+    $$('[data-f]').forEach((b) => { const n = b.querySelector('.n'); if (n && FILTERS[b.dataset.f]) n.textContent = all.filter(FILTERS[b.dataset.f][1]).length; });
   }
 
   function renderBulkBar() {
@@ -202,7 +220,7 @@
           <div class="toggle-row"><div><b>Em destaque</b><small>Aparece em “Perfumes em destaque”.</small></div>${sw('e-feat', p.featured, 'Em destaque')}</div>
           <div class="toggle-row"><div><b>Mostrar no Explorar</b><small>Entra na aba estilo reels.</small></div>${sw('e-explore', p.explore, 'Mostrar no Explorar')}</div>
           <div class="toggle-row"><div><b>Participa de promoções</b><small>Desligado, o perfume fica fora das promoções gerais.</small></div>${sw('e-promo', !p.promoExcluded, 'Participa de promoções')}</div>
-          <label class="field"><span>Mais vendidos</span><select class="input" id="e-best"><option value="0">Não está entre os mais vendidos</option>${[1, 2, 3].map((n) => `<option value="${n}" ${p.bestseller === n ? 'selected' : ''}>Posição ${n}</option>`).join('')}</select></label>
+          <div class="toggle-row"><div><b>Mais vendido</b><small>Aparece em “Mais vendidos”. Independe de destaque e de estoque.</small></div>${sw('e-best', p.bestseller > 0, 'Mais vendido')}</div>
         </div>
 
         ${(p.review || []).length ? `<div class="fs review-fs"><h4>${icon('help')}Pendências para revisão</h4><ul>${p.review.map((r) => `<li>${esc(r)}</li>`).join('')}</ul><label class="toggle-row" style="justify-content:flex-start;gap:10px"><input type="checkbox" id="e-reviewed"> Já revisei este perfume</label></div>` : ''}
@@ -240,8 +258,8 @@
           ${p.variantImage && !images.includes(p.variantImage) ? `<div class="variant-box" id="e-variant"><img src="${esc(p.variantImage)}" alt="Foto de outra versão"><div><b>Foto de outra versão disponível</b><small>${esc((p.review || []).find((r) => r.startsWith('A foto disponível')) || 'Confirme se é o mesmo perfume antes de usar.')}</small><button class="btn btn-line btn-sm" type="button" id="e-use-variant">Usar esta foto</button></div></div>` : ''}
           <div class="imgs" id="e-imgs"></div>
           <div class="add-row"><label class="sr" for="e-url">Link da foto</label><input class="input" id="e-url" type="url" placeholder="Colar link da foto (https://…)"><button class="btn btn-line btn-sm" type="button" id="e-addurl">Adicionar</button></div>
-          <span class="btn btn-line btn-sm file-btn">${icon('upload')} Enviar do celular<input type="file" accept="image/*" id="e-file" aria-label="Enviar foto do celular"></span>
-          <small class="hint">A primeira foto é a principal. Sem fotos, o site mostra a ilustração do frasco. Na versão final, as fotos vão para o armazenamento do banco de dados.</small>
+          <div class="up-row"><button class="btn btn-dark btn-sm" type="button" id="e-upload">${icon('upload')} Enviar imagem</button><input type="file" id="e-file" accept="${A.media.accept}" multiple hidden aria-label="Escolher imagens do computador"><small class="hint">JPG, JPEG, PNG ou WebP. A imagem é otimizada automaticamente antes de salvar.</small></div>
+          <small class="hint">A primeira foto é a principal. Sem fotos, o site mostra a ilustração do frasco. ${A.media.remote() ? 'As imagens enviadas ficam no armazenamento on-line da loja.' : 'Por enquanto as imagens enviadas ficam salvas neste navegador.'}</small>
         </div>
 
         <div class="fs">
@@ -268,9 +286,12 @@
     $$('[data-x]', sheet).forEach((b) => b.addEventListener('click', close));
     setTimeout(() => $(isNew ? '#e-name' : '[data-x]', sheet).focus(), 50);
 
+    const pending = new Map(); // índice → prévia local enquanto otimiza/envia
     const paintImgs = () => {
       $('#e-imgs', sheet).innerHTML = images.length
-        ? images.map((src, i) => `<figure><img src="${esc(src)}" alt="Foto ${i + 1}">${i === 0 ? '<figcaption>Principal</figcaption>' : ''}<button class="icon-btn" type="button" data-rmimg="${i}" aria-label="Remover foto ${i + 1}">${icon('trash')}</button></figure>`).join('')
+        ? images.map((src, i) => pending.has(i)
+          ? `<figure class="busy"><img src="${esc(pending.get(i))}" alt="Prévia ${i + 1}"><figcaption>Otimizando…</figcaption></figure>`
+          : `<figure><img src="${esc(src)}" alt="Foto ${i + 1}">${i === 0 ? '<figcaption>Principal</figcaption>' : ''}<div class="img-acts"><button class="icon-btn" type="button" data-repimg="${i}" aria-label="Substituir foto ${i + 1}" title="Substituir">${icon('upload')}</button><button class="icon-btn" type="button" data-rmimg="${i}" aria-label="Remover foto ${i + 1}" title="Remover">${icon('trash')}</button></div></figure>`).join('')
         : `<figure>${art.media(p)}<figcaption>Ilustração</figcaption></figure>`;
     };
     paintImgs();
@@ -280,19 +301,47 @@
       $('#e-variant', sheet).remove();
       toast('Foto da variante aplicada. Salve para confirmar.');
     });
-    $('#e-imgs', sheet).addEventListener('click', (e) => { const b = e.target.closest('[data-rmimg]'); if (b) { images.splice(Number(b.dataset.rmimg), 1); paintImgs(); } });
+    let replaceAt = null;
+    const fileIn = $('#e-file', sheet);
+    $('#e-imgs', sheet).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rmimg]');
+      if (b) { images.splice(Number(b.dataset.rmimg), 1); paintImgs(); return; }
+      const r = e.target.closest('[data-repimg]');
+      if (r) { replaceAt = Number(r.dataset.repimg); fileIn.multiple = false; fileIn.click(); }
+    });
+    $('#e-upload', sheet).addEventListener('click', () => { replaceAt = null; fileIn.multiple = true; fileIn.click(); });
     $('#e-addurl', sheet).addEventListener('click', () => {
       const u = $('#e-url', sheet).value.trim();
       if (!/^https?:\/\//i.test(u)) { toast('Cole um link começando com https://'); return; }
       images.push(u); imageStatus = 'foto'; $('#e-url', sheet).value = ''; paintImgs();
     });
-    $('#e-file', sheet).addEventListener('change', (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      if (f.size > 1.5 * 1024 * 1024) { toast('Foto muito grande para a prévia (máx. 1,5 MB)'); return; }
-      const r = new FileReader();
-      r.onload = () => { images.push(r.result); imageStatus = 'foto'; paintImgs(); };
-      r.onerror = () => toast('Não foi possível ler a foto');
-      r.readAsDataURL(f);
+    const saveBtn = () => $('[type=submit]', sheet);
+    fileIn.addEventListener('change', async () => {
+      const files = [...fileIn.files]; fileIn.value = '';
+      if (!files.length) return;
+      for (const f of files) {
+        const bad = A.media.validate(f);
+        if (bad) { toast(`${f.name}: ${bad}`); continue; }
+        const at = replaceAt != null ? replaceAt : images.length;
+        const old = images[at];
+        const preview = URL.createObjectURL(f);
+        if (replaceAt == null) images.push(preview);
+        pending.set(at, preview); paintImgs();
+        saveBtn().disabled = true;
+        try {
+          const up = await A.media.upload(f, $('#e-code', sheet).value || p.code, $('#e-name', sheet).value || p.name);
+          images[at] = up.url; imageStatus = 'foto';
+          toast(`Imagem ${replaceAt != null ? 'substituída' : 'adicionada'} e otimizada: ${A.media.kb(up.before)} → ${A.media.kb(up.after)}. Salve para confirmar.`);
+        } catch (ex) {
+          if (replaceAt == null) images.splice(at, 1); else images[at] = old;
+          toast(ex.message || 'Não foi possível enviar a imagem.');
+        } finally {
+          pending.delete(at); URL.revokeObjectURL(preview); paintImgs();
+          saveBtn().disabled = pending.size > 0;
+        }
+        if (replaceAt != null) break;
+      }
+      replaceAt = null;
     });
 
     $('#ed-form', sheet).addEventListener('submit', async (e) => {
@@ -324,22 +373,20 @@
           .filter((r) => !(images.length && imageStatus === 'foto' && (r.startsWith('A foto disponível') || (r.startsWith('Foto provisória') && !images.includes((p.images || [])[0])))))
       };
       delete data._idx;
-      const bestPos = Number(v('#e-best'));
+      const bestOn = $('#e-best', sheet).checked;
       const btn = $('[type=submit]', sheet);
       btn.disabled = true; btn.textContent = 'Salvando…';
       try {
         await S.saveProduct(data);
         PR.set(newCode, priceVal, 'Editado na ficha do perfume');
         if ($('#e-ref', sheet) && !$('#e-ref', sheet).checked) PR.clearReference(newCode);
-        const cur = S.bestsellers().map((x) => x.code).filter((c) => c !== newCode);
-        if (bestPos) { cur.splice(bestPos - 1, 0, newCode); S.setBestsellers(cur.slice(0, 3)); }
-        else if (p.bestseller) S.setBestsellers(cur);
+        if (bestOn !== (p.bestseller > 0)) S.setBestseller(newCode, bestOn);
         close();
         toast(isNew ? 'Perfume criado' : 'Alterações salvas');
         route();
       } catch (ex) {
         console.error(ex);
-        err.textContent = 'Não foi possível salvar. Tente novamente.'; err.hidden = false;
+        err.textContent = ex && ex.message === 'quota' ? 'Sem espaço para salvar neste navegador. Remova fotos enviadas de outros perfumes ou use links de imagem.' : 'Não foi possível salvar. Tente novamente.'; err.hidden = false;
         btn.disabled = false; btn.textContent = 'Salvar alterações';
       }
     });
@@ -830,6 +877,10 @@
       toast(`${p.name} ${on ? 'ativado' : 'desativado'}`, { label: 'Desfazer', run: () => { S.setActive([code], !on); route(); } });
       return;
     }
+    const fs = e.target.closest('[data-featsw]');
+    if (fs) { const p = S.product(fs.dataset.featsw); S.setFlag([p.code], 'featured', fs.checked); toast(fs.checked ? `${p.name} em destaque` : `${p.name} saiu dos destaques`); renderList(); return; }
+    const bs = e.target.closest('[data-bestsw]');
+    if (bs) { const p = S.product(bs.dataset.bestsw); S.setBestseller(p.code, bs.checked); toast(bs.checked ? `${p.name} nos mais vendidos` : `${p.name} saiu dos mais vendidos`); renderList(); return; }
     const qa = e.target.closest('[data-qactive]');
     if (qa) { S.saveFaq({ id: qa.dataset.qactive, active: qa.checked }); toast(qa.checked ? 'Pergunta visível no site' : 'Pergunta oculta'); viewFaq(); return; }
     const pick = e.target.closest('[data-pick]');
@@ -842,6 +893,8 @@
       else openEditor(ed.dataset.edit);
       return;
     }
+    const rs = e.target.closest('[data-restock]');
+    if (rs) { const code = rs.dataset.restock, p = S.product(code); S.setStock(code, true); toast(`${p.name} voltou ao estoque`, { label: 'Desfazer', run: () => { S.setStock(code, false); route(); } }); renderList(); return; }
     const bk = e.target.closest('[data-bulk]');
     if (bk) {
       const codes = [...state.picked];

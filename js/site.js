@@ -193,7 +193,7 @@
           <button class="btn btn-dark" type="submit">Buscar</button>
           <div class="suggest" id="iq-list" role="listbox" aria-label="Sugestões"></div>
         </form>
-        <div class="intro-hints"><span>Mais procurados</span>${best.map((p) => `<button type="button" data-fill="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div>
+        <div class="intro-hints"><span>Mais procurados</span>${best.slice(0, 4).map((p) => `<button type="button" data-fill="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div>
       </section>
       <section class="wrap hero-cats" aria-label="Categorias">
         <div class="cats scroll">
@@ -362,7 +362,7 @@
       list = r.results.map((x) => x.product);
       suggestion = r.suggestion;
     } else if (c.sort === 'relevancia') {
-      list = list.slice().sort((a, b) => (b.featured - a.featured) || ((a.bestseller || 9) - (b.bestseller || 9)) || a.order - b.order);
+      list = list.slice().sort((a, b) => (b.featured - a.featured) || ((a.bestseller || 999) - (b.bestseller || 999)) || a.order - b.order);
     }
     if (c.sort === 'nome') list = list.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt'));
     if (c.sort === 'codigo') list = list.slice().sort((a, b) => a.code.localeCompare(b.code));
@@ -901,7 +901,7 @@
   function openSearchSheet() {
     const sheet = $('#search-sheet');
     const best = S.bestsellers();
-    $('#mq-quick').innerHTML = `<span class="sug-label" style="padding:0">Mais procurados</span><div class="chips">${best.map((p) => `<a class="chip" href="#perfume-${p.id}" data-close-search>${esc(p.name)}</a>`).join('')}</div><span class="sug-label" style="padding:0;margin-top:8px">Categorias</span><div class="chips">${['feminino', 'masculino', 'unissex'].map((k) => `<a class="chip" href="#catalogo-${k}" data-close-search>${FILTERS[k].title.replace('Perfumes ', '')}</a>`).join('')}</div>`;
+    $('#mq-quick').innerHTML = `<span class="sug-label" style="padding:0">Mais procurados</span><div class="chips">${best.slice(0, 6).map((p) => `<a class="chip" href="#perfume-${p.id}" data-close-search>${esc(p.name)}</a>`).join('')}</div><span class="sug-label" style="padding:0;margin-top:8px">Categorias</span><div class="chips">${['feminino', 'masculino', 'unissex'].map((k) => `<a class="chip" href="#catalogo-${k}" data-close-search>${FILTERS[k].title.replace('Perfumes ', '')}</a>`).join('')}</div>`;
     sheet.classList.add('open');
     document.body.style.overflow = 'hidden';
     setTimeout(() => $('#mq').focus(), 30);

@@ -84,9 +84,13 @@
   }
 
   function persist(notify = true) {
-    storage.set('db', db);
+    const ok = storage.set('db', db);
     if (notify) listeners.forEach((fn) => fn());
+    return ok;
   }
+  /* Estoque é independente de "ativo": esgotado some do catálogo público
+     e volta sozinho quando o estoque é reposto. */
+  const inStock = (p) => p.availability !== 'esgotado';
 
   /* Outra aba (ex.: painel aberto ao lado do site) alterou dados */
   window.addEventListener('storage', (e) => {
@@ -115,7 +119,7 @@
 
     /* ---------- Leitura pública ---------- */
     products({ includeInactive = false } = {}) {
-      return db.products.filter((p) => includeInactive || p.active).sort(byOrder);
+      return db.products.filter((p) => includeInactive || (p.active && inStock(p))).sort(byOrder);
     },
     product(code) {
       if (!code) return null;
@@ -123,12 +127,12 @@
       return db.products.find((p) => p.code === c) || null;
     },
     bestsellers() {
-      return db.products.filter((p) => p.active && p.bestseller > 0).sort((a, b) => a.bestseller - b.bestseller).slice(0, 3);
+      return db.products.filter((p) => p.active && inStock(p) && p.bestseller > 0).sort((a, b) => a.bestseller - b.bestseller);
     },
     featured() { return this.products().filter((p) => p.featured); },
     explore() {
       const order = db.exploreOrder || [];
-      return order.map((c) => this.product(c)).filter((p) => p && p.active && p.explore);
+      return order.map((c) => this.product(c)).filter((p) => p && p.active && inStock(p) && p.explore);
     },
     faq({ includeInactive = false } = {}) {
       return db.faq.filter((q) => includeInactive || q.active).sort(byOrder);
@@ -144,7 +148,7 @@
       if (i >= 0) db.products[i] = { ...db.products[i], ...data };
       else db.products.push({ ...data, id: data.code.toLowerCase(), order: db.products.length });
       this.syncExplore();
-      persist();
+      if (!persist()) return Promise.reject(new Error('quota'));
       return wait(this.product(data.code), 120);
     },
     setActive(codes, active) {
@@ -156,10 +160,24 @@
       if (flag === 'explore') this.syncExplore();
       persist();
     },
-    /* Mais vendidos: lista ordenada de até 3 códigos */
+    /* Mais vendidos: lista ordenada (sem limite). bestseller = posição, 0 = fora */
     setBestsellers(codes) {
       db.products.forEach((p) => { p.bestseller = 0; });
-      codes.slice(0, 3).forEach((c, i) => { const p = this.product(c); if (p) p.bestseller = i + 1; });
+      codes.forEach((c, i) => { const p = this.product(c); if (p) p.bestseller = i + 1; });
+      persist();
+    },
+    bestsellerCodes() {
+      return db.products.filter((p) => p.bestseller > 0).sort((a, b) => a.bestseller - b.bestseller).map((p) => p.code);
+    },
+    setBestseller(code, on) {
+      const codes = this.bestsellerCodes().filter((c) => c !== code);
+      if (on) codes.push(code);
+      this.setBestsellers(codes);
+    },
+    inStock,
+    setStock(code, available) {
+      const p = this.product(code); if (!p) return;
+      p.availability = available ? 'disponivel' : 'esgotado';
       persist();
     },
     nextCode() {
